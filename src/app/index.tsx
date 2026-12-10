@@ -1,98 +1,148 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { SafeAreaView, View, Text, Pressable, StyleSheet } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function FruitPopScreen() {
+  const [score, setScore] = useState<number>(0);
+  const [lives, setLives] = useState<number>(3);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  const startRound = () => {
+    setScore(0);
+    setLives(3);
+    setIsPlaying(true);
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.container}>
+      {/* Top HUD */}
+      <View style={styles.hud}>
+        <View style={styles.statCard}>
+          <Text style={styles.statLabel}>SCORE</Text>
+          <Text style={styles.statValue}>{score}</Text>
+        </View>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+        <View style={styles.statCard}>
+          <Text style={styles.statLabel}>LIVES</Text>
+          <Text style={styles.statValue}>{'❤️'.repeat(lives) || '💀'}</Text>
+        </View>
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      {/* Playable Arena */}
+      <View style={styles.arena}>
+        {!isPlaying ? (
+          <View style={styles.overlay}>
+            <Text style={styles.eyebrow}>REFLEX ARCADE</Text>
+            <Text style={styles.title}>Fruit Pop</Text>
+            <Text style={styles.instructions}>
+              Tap ripe fruit to score points. Leave the bombs alone.
+            </Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+            <Pressable
+              style={({ pressed }) => [
+                styles.primaryButton,
+                pressed && styles.primaryButtonPressed,
+              ]}
+              onPress={startRound}
+            >
+              <Text style={styles.primaryButtonText}>Start Round</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Text style={styles.activeHint}>Arena active — ready for Commit 2</Text>
+        )}
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#EEF3F9',
+    padding: 16,
+  },
+  hud: {
     flexDirection: 'row',
+    gap: 12,
+    marginTop: 8,
+    marginBottom: 14,
   },
-  safeArea: {
+  statCard: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#D6E0EC',
   },
-  heroSection: {
-    alignItems: 'center',
+  statLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#47586E',
+    letterSpacing: 1.4,
+  },
+  statValue: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#0E1B2E',
+    fontVariant: ['tabular-nums'],
+    marginTop: 2,
+  },
+  arena: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#D6E0EC',
+    overflow: 'hidden',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    alignItems: 'center',
+  },
+  overlay: {
+    alignItems: 'center',
+    paddingHorizontal: 28,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#1D5FD6',
+    letterSpacing: 1.6,
+    marginBottom: 8,
   },
   title: {
+    fontSize: 38,
+    fontWeight: '900',
+    color: '#0E1B2E',
+    letterSpacing: -0.5,
+  },
+  instructions: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#47586E',
     textAlign: 'center',
+    marginTop: 10,
+    marginBottom: 32,
   },
-  code: {
-    textTransform: 'uppercase',
+  primaryButton: {
+    backgroundColor: '#1D5FD6',
+    paddingVertical: 16,
+    paddingHorizontal: 40,
+    borderRadius: 12,
+    minHeight: 52,
+    justifyContent: 'center',
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  primaryButtonPressed: {
+    opacity: 0.85,
+  },
+  primaryButtonText: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  activeHint: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#47586E',
   },
 });
