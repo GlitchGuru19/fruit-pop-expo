@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { SafeAreaView, View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FruitPopScreen() {
   const [score, setScore] = useState<number>(0);
   const [lives, setLives] = useState<number>(3);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-  const startRound = () => {
+  const handleStartRound = () => {
     setScore(0);
     setLives(3);
     setIsPlaying(true);
@@ -30,10 +31,10 @@ export default function FruitPopScreen() {
       {/* Playable Arena */}
       <View style={styles.arena}>
         {!isPlaying ? (
-          <View style={styles.overlay}>
+          <View style={styles.startBox}>
             <Text style={styles.eyebrow}>REFLEX ARCADE</Text>
             <Text style={styles.title}>Fruit Pop</Text>
-            <Text style={styles.instructions}>
+            <Text style={styles.subtitle}>
               Tap ripe fruit to score points. Leave the bombs alone.
             </Text>
 
@@ -42,13 +43,13 @@ export default function FruitPopScreen() {
                 styles.primaryButton,
                 pressed && styles.primaryButtonPressed,
               ]}
-              onPress={startRound}
+              onPress={handleStartRound}
             >
               <Text style={styles.primaryButtonText}>Start Round</Text>
             </Pressable>
           </View>
         ) : (
-          <Text style={styles.activeHint}>Arena active — ready for Commit 2</Text>
+          <Text style={styles.activeHint}>Arena active — ready for Commit 3</Text>
         )}
       </View>
     </SafeAreaView>
@@ -99,7 +100,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  overlay: {
+  startBox: {
     alignItems: 'center',
     paddingHorizontal: 28,
   },
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
     color: '#0E1B2E',
     letterSpacing: -0.5,
   },
-  instructions: {
+  subtitle: {
     fontSize: 16,
     lineHeight: 24,
     color: '#47586E',
