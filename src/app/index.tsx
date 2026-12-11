@@ -1,17 +1,71 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState, useEffect } from 'react';
+import {
+  SafeAreaView,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  LayoutChangeEvent,
+} from 'react-native';
+
+interface Target {
+  id: string;
+  emoji: string;
+  isBomb: boolean;
+  x: number;
+  y: number;
+}
+
+const FRUITS = ['🍎', '🍊', '🍉', '🍇', '🍓'];
+const TARGET_SIZE = 68;
 
 export default function FruitPopScreen() {
   const [score, setScore] = useState<number>(0);
   const [lives, setLives] = useState<number>(3);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [arenaSize, setArenaSize] = useState<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
+  const [targets, setTargets] = useState<Target[]>([]);
+
+  const handleArenaLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setArenaSize({ width, height });
+  };
 
   const handleStartRound = () => {
     setScore(0);
     setLives(3);
+    setTargets([]);
     setIsPlaying(true);
   };
+
+  useEffect(() => {
+    if (!isPlaying || arenaSize.width === 0 || arenaSize.height === 0) return;
+
+    const spawnInterval = setInterval(() => {
+      const isBomb = Math.random() < 0.28; // ~28% chance of spawning a bomb
+      const emoji = isBomb
+        ? '💣'
+        : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+
+      const maxX = Math.max(0, arenaSize.width - TARGET_SIZE);
+      const maxY = Math.max(0, arenaSize.height - TARGET_SIZE);
+
+      const newTarget: Target = {
+        id: `${Date.now()}-${Math.random()}`,
+        emoji,
+        isBomb,
+        x: Math.floor(Math.random() * maxX),
+        y: Math.floor(Math.random() * maxY),
+      };
+
+      setTargets((prev) => [...prev.slice(-7), newTarget]); // keep max 8 on screen
+    }, 750);
+
+    return () => clearInterval(spawnInterval);
+  }, [isPlaying, arenaSize]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -29,12 +83,12 @@ export default function FruitPopScreen() {
       </View>
 
       {/* Playable Arena */}
-      <View style={styles.arena}>
+      <View style={styles.arena} onLayout={handleArenaLayout}>
         {!isPlaying ? (
           <View style={styles.startBox}>
             <Text style={styles.eyebrow}>REFLEX ARCADE</Text>
             <Text style={styles.title}>Fruit Pop</Text>
-            <Text style={styles.subtitle}>
+            <Text style={styles.instructions}>
               Tap ripe fruit to score points. Leave the bombs alone.
             </Text>
 
@@ -49,7 +103,18 @@ export default function FruitPopScreen() {
             </Pressable>
           </View>
         ) : (
-          <Text style={styles.activeHint}>Arena active — ready for Commit 3</Text>
+          targets.map((item) => (
+            <View
+              key={item.id}
+              style={[
+                styles.targetTile,
+                item.isBomb ? styles.bombTile : styles.fruitTile,
+                { left: item.x, top: item.y },
+              ]}
+            >
+              <Text style={styles.targetEmoji}>{item.emoji}</Text>
+            </View>
+          ))
         )}
       </View>
     </SafeAreaView>
@@ -117,7 +182,7 @@ const styles = StyleSheet.create({
     color: '#0E1B2E',
     letterSpacing: -0.5,
   },
-  subtitle: {
+  instructions: {
     fontSize: 16,
     lineHeight: 24,
     color: '#47586E',
@@ -141,9 +206,24 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
   },
-  activeHint: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#47586E',
+  targetTile: {
+    position: 'absolute',
+    width: TARGET_SIZE,
+    height: TARGET_SIZE,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1.5,
+  },
+  fruitTile: {
+    backgroundColor: '#F4F8FD',
+    borderColor: '#BFDBFE',
+  },
+  bombTile: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+  },
+  targetEmoji: {
+    fontSize: 32,
   },
 });
